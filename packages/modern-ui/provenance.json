@@ -4080,7 +4080,7 @@
     },
     {
       "target": "src/quotes.ts",
-      "targetSha256": "05847a118bb9858db06b0ca51bf76caf622b11d6b3e0887cdbe9f9b9b4e899a1",
+      "targetSha256": "fc001c39471a06f87bc9e2cafb6d582b3c382444dc0482a03d928fe203e6e1f2",
       "sources": [
         {
           "source": "packages/session/message-quotes/src/client/index.ts",
@@ -4139,7 +4139,7 @@
     },
     {
       "target": "src/vendor/model/client/catalog.ts",
-      "targetSha256": "9b54d2a33d0c2b3b16663372b2faac4de10473d2cbfe6a073cf0fb77216ae114",
+      "targetSha256": "2721e30cbe8e57aee26b6bac27101fd6508d00b34db6abd2bf6d298b3e441a92",
       "sources": [
         {
           "source": "packages/client/ui-model-selection/src/client/catalog.ts",

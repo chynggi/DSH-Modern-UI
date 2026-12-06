@@ -28,7 +28,15 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
 export function installQuotes(ctx: Context): void {
   ctx.inject(['uiConversation', 'sessions', 'slots', 'locale'], scope => {
     const dictionaries = { zh, en, ja, es, fr, de, ru, pt }
-    scope.effect(() => scope.locale.register(NS, dictionaries))
+    let disposeDictionaries: () => void
+    try {
+      disposeDictionaries = scope.locale.register(NS, dictionaries)
+    } catch {
+      // From 0.2.3 the official message-quotes plugin registers this namespace and the same quote
+      // contributions on the provided uiConversation; registering them twice would collide.
+      return
+    }
+    scope.effect(() => disposeDictionaries)
     scope.effect(() => scope.uiConversation.userText.register(quoteRule))
     scope.effect(() =>
       scope.uiConversation.interactions.register({

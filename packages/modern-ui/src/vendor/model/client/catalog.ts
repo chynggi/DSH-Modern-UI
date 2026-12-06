@@ -30,6 +30,14 @@ export function refreshOnModelsUpdated(ctx: ClientContext, catalog: Pick<ModelCa
   return (ctx.remote as unknown as ModelsUpdatedRemote).$on('llm/models-updated', () => { catalog.refresh() })
 }
 
+/**
+ * Hosts from 0.2.3 serve the catalog as `remote.models.catalog()`; earlier Hosts serve it as
+ * `remote.session.modelCatalog()`, which 0.2.3 no longer has. The rc.4 typings know only the latter.
+ */
+interface ModelsRemote {
+  catalog(): ReturnType<ClientContext['remote']['session']['modelCatalog']>
+}
+
 /** Loads at most one model catalog for the current Host generation. */
 export class ModelCatalogDirectory {
   /** Current shared catalog value and load lifecycle. */
@@ -54,8 +62,8 @@ export class ModelCatalogDirectory {
   private inflight: Promise<ModelCatalog> | undefined
 
   /**
-   * @param ctx - the providing plugin's context, whose `remote.session`
-   * namespace carries the Host-generation catalog.
+   * @param ctx - the providing plugin's context, whose `remote.models` (0.2.3 and later) or
+   * `remote.session` namespace carries the Host-generation catalog.
    */
   constructor(private readonly ctx: ClientContext) {}
 
@@ -72,7 +80,9 @@ export class ModelCatalogDirectory {
       draft.status = 'loading'
       draft.error = null
     })
-    const operation = this.ctx.remote.session.modelCatalog().then((response) => {
+    const models = this.ctx.get('remote.models') as ModelsRemote | undefined
+    const request = models === undefined ? this.ctx.remote.session.modelCatalog() : models.catalog()
+    const operation = request.then((response) => {
       if (!response.ok) {
         throw new Error(`${response.error.code}: ${response.error.message}`)
       }
