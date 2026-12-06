@@ -12,6 +12,8 @@ function harness() {
   const pending: Deferred[] = []
   let calls = 0
   const ctx = {
+    // A pre-0.2.3 Host: no `remote.models` service, so the catalog comes from `remote.session`.
+    get: (_name: string): unknown => undefined,
     remote: {
       $on(event: string, listener: Listener) {
         expect(event).toBe('llm/models-updated')
@@ -89,5 +91,26 @@ describe('model catalog follows llm/models-updated', () => {
     await tick()
     expect(names(h.catalog)).toEqual(['new'])
     expect(h.catalog.store.getSnapshot().status).toBe('ready')
+  })
+})
+
+describe('model catalog source', () => {
+  test('a 0.2.3 Host serves the catalog from remote.models, not remote.session', async () => {
+    let sessionCalls = 0
+    const ctx = {
+      get: (name: string): unknown => (name === 'remote.models' ? { catalog: () => Promise.resolve(catalogOf(['m'])) } : undefined),
+      remote: {
+        session: {
+          modelCatalog: () => {
+            sessionCalls += 1
+            return Promise.resolve(catalogOf(['legacy']))
+          },
+        },
+      },
+    }
+    const catalog = new ModelCatalogDirectory(ctx as never)
+    await catalog.load()
+    expect(names(catalog)).toEqual(['m'])
+    expect(sessionCalls).toBe(0)
   })
 })
