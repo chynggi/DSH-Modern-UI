@@ -53,10 +53,10 @@ for (const version of supportedHostVersions) {
 
 test('host range follows SemVer precedence and the npm prerelease rule', () => {
   for (const version of supportedHostVersions) assert.ok(satisfiesRange(version, hostRange))
-  for (const version of ['0.2.1-rc.5', '0.2.1-rc.10', '0.2.1', '0.2.2', '0.2.9', '0.2.2-rc.1', '0.2.2-rc.12'])
+  for (const version of ['0.2.1-rc.5', '0.2.1-rc.10', '0.2.1', '0.2.2', '0.2.9', '0.2.2-rc.1', '0.2.2-rc.12', '0.3.0-rc.2', '0.3.0', '0.3.9'])
     assert.ok(satisfiesRange(version, hostRange), version)
   // 0.2.2 prereleases are opted in from rc.1 by their own comparator set; its alphas and the next line stay out.
-  for (const version of ['0.2.1-rc.1', '0.2.1-alpha.5', '0.2.2-alpha.2', '0.2.2-alpha.3', '0.2.3-rc.1', '0.3.0', '0.3.0-rc.1', '0.2.0', '1.0.0', 'latest']) {
+  for (const version of ['0.2.1-rc.1', '0.2.1-alpha.5', '0.2.2-alpha.2', '0.2.2-alpha.3', '0.2.3-rc.1', '0.3.0-rc.1', '0.4.0', '0.4.0-rc.1', '0.2.0', '1.0.0', 'latest']) {
     assert.equal(satisfiesRange(version, hostRange), false, version)
   }
   assert.ok(compareVersions('0.2.1-rc.10', '0.2.1-rc.9') > 0)
@@ -78,7 +78,7 @@ test('an existing host inside the range is allowed unverified, without community
 })
 
 test('unsupported or unrelated existing packages cannot silently use the default', async () => {
-  const unsupported = await fixture('0.3.0')
+  const unsupported = await fixture('0.4.0')
   const unrelated = await fixture(defaultHostVersion, '@example/unrelated')
   await assert.rejects(selectInstallHost({ backend: unsupported.backend }))
   await assert.rejects(selectInstallHost({}, { backend: unsupported.backend }))
@@ -102,7 +102,7 @@ test('artifact admission requires the manifest host range and no consumer build 
 })
 
 test('unsupported host install fails before touching the data home or selecting a generation', async () => {
-  const { directory, backend } = await fixture('0.3.0')
+  const { directory, backend } = await fixture('0.4.0')
   const root = join(directory, 'program')
   const home = join(directory, 'untouched-home')
   const plugin = join(directory, 'plugin.tgz')
